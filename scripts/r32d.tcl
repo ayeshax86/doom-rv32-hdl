@@ -23,7 +23,7 @@
 # 2. The following source(s) files that were local or imported into the original project.
 #    (Please see the '$orig_proj_dir' and '$origin_dir' variable setting below at the start of the script)
 #
-#    All sources live under src/ (and src/wrappers/) next to this script.
+#    All sources live under src/single_cycle/ (and src/single_cycle/wrappers/) next to this script.
 #    Paths are resolved relative to the folder this script is in, so the whole
 #    folder can be copied to another PC and sourced there.
 #
@@ -37,48 +37,48 @@
 proc checkRequiredFiles { origin_dir} {
   set status true
   set files [list \
- "[file normalize "$origin_dir/src/reg_file.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/reg_file_wrapper.v"]"\
- "[file normalize "$origin_dir/src/program_counter.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/program_counter_wrapper.v"]"\
- "[file normalize "$origin_dir/src/mux_writeData.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/mux_writeData_wrapper.v"]"\
- "[file normalize "$origin_dir/src/mux_pcUpdate.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/mux_pcUpdate_wrapper.v"]"\
- "[file normalize "$origin_dir/src/mux_pcUpdate2.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/mux_pcUpdate2_wrapper.v"]"\
- "[file normalize "$origin_dir/src/mux_aluB.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/mux_aluB_wrapper.v"]"\
- "[file normalize "$origin_dir/src/mux_aluA.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/mux_aluA_wrapper.v"]"\
- "[file normalize "$origin_dir/src/inst_mem.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/inst_mem_wrapper.v"]"\
- "[file normalize "$origin_dir/src/imm_gen.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/imm_gen_wrapper.v"]"\
- "[file normalize "$origin_dir/src/data_mem.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/data_mem_wrapper.v"]"\
- "[file normalize "$origin_dir/src/control.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/control_wrapper.v"]"\
- "[file normalize "$origin_dir/src/alu_logic.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/alu_logic_wrapper.v"]"\
- "[file normalize "$origin_dir/src/alu_control.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/alu_control_wrapper.v"]"\
- "[file normalize "$origin_dir/src/adderPcPlusImm.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/adderPcPlusImm_wrapper.v"]"\
- "[file normalize "$origin_dir/src/adderPcPlus4.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/adderPcPlus4_wrapper.v"]"\
- "[file normalize "$origin_dir/src/reg_file.mem"]"\
- "[file normalize "$origin_dir/src/inst_mem_file.mem"]"\
- "[file normalize "$origin_dir/src/and_jump.sv"]"\
- "[file normalize "$origin_dir/src/zeroFlag.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/top_wrapper.v"]"\
- "[file normalize "$origin_dir/src/wrappers/and_jump_wrapper.v"]"\
- "[file normalize "$origin_dir/src/top.sv"]"\
- "[file normalize "$origin_dir/src/nZeroFlag.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/or_gate_wrapper.v"]"\
- "[file normalize "$origin_dir/src/wrappers/nZeroFlag_wrapper.v"]"\
- "[file normalize "$origin_dir/src/or_gate.sv"]"\
- "[file normalize "$origin_dir/src/wrappers/zeroFlag_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/reg_file.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/reg_file_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/program_counter.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/program_counter_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/mux_writeData.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/mux_writeData_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/mux_pcUpdate.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/mux_pcUpdate_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/mux_pcUpdate2.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/mux_pcUpdate2_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/mux_aluB.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/mux_aluB_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/mux_aluA.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/mux_aluA_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/inst_mem.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/inst_mem_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/imm_gen.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/imm_gen_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/data_mem.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/data_mem_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/control.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/control_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/alu_logic.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/alu_logic_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/alu_control.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/alu_control_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/adderPcPlusImm.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/adderPcPlusImm_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/adderPcPlus4.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/adderPcPlus4_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/reg_file.mem"]"\
+ "[file normalize "$origin_dir/src/single_cycle/inst_mem_file.mem"]"\
+ "[file normalize "$origin_dir/src/single_cycle/and_jump.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/zeroFlag.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/top_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/and_jump_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/top.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/nZeroFlag.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/or_gate_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/nZeroFlag_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/or_gate.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/zeroFlag_wrapper.v"]"\
   ]
   foreach ifile $files {
     if { ![file isfile $ifile] } {
@@ -92,7 +92,7 @@ proc checkRequiredFiles { origin_dir} {
 # Set the reference directory for source file relative paths (by default the value is script directory path)
 # Folder layout (same on every PC):
 #   <root>/scripts/r32d.tcl   <- this script
-#   <root>/src/...            <- RTL (src/wrappers = wrappers)
+#   <root>/src/single_cycle/...  <- RTL (wrappers/ inside it)
 #   <root>/prj/               <- project is created here
 # origin_dir = <root> = one level up from the folder this script lives in.
 set _xil_script_dir_ [file dirname [file normalize [info script]]]
@@ -166,8 +166,8 @@ if { $::argc > 0 } {
 # Set the directory path for the original project from where this script was exported
 set orig_proj_dir "[file normalize "$origin_dir/"]"
 
-if { ![file isdirectory [file join $origin_dir src]] } {
-  puts "ERROR: RTL folder not found: [file join $origin_dir src]"
+if { ![file isdirectory [file join $origin_dir src single_cycle]] } {
+  puts "ERROR: RTL folder not found: [file join $origin_dir src single_cycle]"
   puts "       Expected layout: <root>/scripts/r32d.tcl, <root>/src, <root>/prj"
   return 1
 }
@@ -230,143 +230,143 @@ if {[string equal [get_filesets -quiet sources_1] ""]} {
 set obj [get_filesets sources_1]
 # Import local files from the original project
 set files [list \
- [file normalize "${origin_dir}/src/reg_file.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/reg_file_wrapper.v" ]\
- [file normalize "${origin_dir}/src/program_counter.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/program_counter_wrapper.v" ]\
- [file normalize "${origin_dir}/src/mux_writeData.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/mux_writeData_wrapper.v" ]\
- [file normalize "${origin_dir}/src/mux_pcUpdate.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/mux_pcUpdate_wrapper.v" ]\
- [file normalize "${origin_dir}/src/mux_pcUpdate2.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/mux_pcUpdate2_wrapper.v" ]\
- [file normalize "${origin_dir}/src/mux_aluB.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/mux_aluB_wrapper.v" ]\
- [file normalize "${origin_dir}/src/mux_aluA.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/mux_aluA_wrapper.v" ]\
- [file normalize "${origin_dir}/src/inst_mem.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/inst_mem_wrapper.v" ]\
- [file normalize "${origin_dir}/src/imm_gen.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/imm_gen_wrapper.v" ]\
- [file normalize "${origin_dir}/src/data_mem.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/data_mem_wrapper.v" ]\
- [file normalize "${origin_dir}/src/control.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/control_wrapper.v" ]\
- [file normalize "${origin_dir}/src/alu_logic.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/alu_logic_wrapper.v" ]\
- [file normalize "${origin_dir}/src/alu_control.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/alu_control_wrapper.v" ]\
- [file normalize "${origin_dir}/src/adderPcPlusImm.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/adderPcPlusImm_wrapper.v" ]\
- [file normalize "${origin_dir}/src/adderPcPlus4.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/adderPcPlus4_wrapper.v" ]\
- [file normalize "${origin_dir}/src/reg_file.mem" ]\
- [file normalize "${origin_dir}/src/inst_mem_file.mem" ]\
- [file normalize "${origin_dir}/src/and_jump.sv" ]\
- [file normalize "${origin_dir}/src/zeroFlag.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/top_wrapper.v" ]\
- [file normalize "${origin_dir}/src/wrappers/and_jump_wrapper.v" ]\
- [file normalize "${origin_dir}/src/top.sv" ]\
- [file normalize "${origin_dir}/src/nZeroFlag.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/or_gate_wrapper.v" ]\
- [file normalize "${origin_dir}/src/wrappers/nZeroFlag_wrapper.v" ]\
- [file normalize "${origin_dir}/src/or_gate.sv" ]\
- [file normalize "${origin_dir}/src/wrappers/zeroFlag_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/reg_file.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/reg_file_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/program_counter.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/program_counter_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/mux_writeData.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/mux_writeData_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/mux_pcUpdate.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/mux_pcUpdate_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/mux_pcUpdate2.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/mux_pcUpdate2_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/mux_aluB.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/mux_aluB_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/mux_aluA.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/mux_aluA_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/inst_mem.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/inst_mem_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/imm_gen.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/imm_gen_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/data_mem.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/data_mem_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/control.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/control_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/alu_logic.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/alu_logic_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/alu_control.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/alu_control_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/adderPcPlusImm.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/adderPcPlusImm_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/adderPcPlus4.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/adderPcPlus4_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/reg_file.mem" ]\
+ [file normalize "${origin_dir}/src/single_cycle/inst_mem_file.mem" ]\
+ [file normalize "${origin_dir}/src/single_cycle/and_jump.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/zeroFlag.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/top_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/and_jump_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/top.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/nZeroFlag.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/or_gate_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/nZeroFlag_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/or_gate.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/zeroFlag_wrapper.v" ]\
 ]
 set imported_files ""
 foreach f $files {
-  lappend imported_files [import_files -fileset sources_1 $f]
+  add_files -norecurse -fileset sources_1 $f   ;# add in place (no copy into prj)
 }
 
 # Set 'sources_1' fileset file properties for remote files
 # None
 
 # Set 'sources_1' fileset file properties for local files
-set file "src/reg_file.sv"
+set file "src/single_cycle/reg_file.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/program_counter.sv"
+set file "src/single_cycle/program_counter.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/mux_writeData.sv"
+set file "src/single_cycle/mux_writeData.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/mux_pcUpdate.sv"
+set file "src/single_cycle/mux_pcUpdate.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/mux_pcUpdate2.sv"
+set file "src/single_cycle/mux_pcUpdate2.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/mux_aluB.sv"
+set file "src/single_cycle/mux_aluB.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/mux_aluA.sv"
+set file "src/single_cycle/mux_aluA.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/inst_mem.sv"
+set file "src/single_cycle/inst_mem.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/imm_gen.sv"
+set file "src/single_cycle/imm_gen.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/data_mem.sv"
+set file "src/single_cycle/data_mem.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/control.sv"
+set file "src/single_cycle/control.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/alu_logic.sv"
+set file "src/single_cycle/alu_logic.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/alu_control.sv"
+set file "src/single_cycle/alu_control.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/adderPcPlusImm.sv"
+set file "src/single_cycle/adderPcPlusImm.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/adderPcPlus4.sv"
+set file "src/single_cycle/adderPcPlus4.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/reg_file.mem"
+set file "src/single_cycle/reg_file.mem"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "Memory File" -objects $file_obj
 
-set file "src/inst_mem_file.mem"
+set file "src/single_cycle/inst_mem_file.mem"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "Memory File" -objects $file_obj
 
-set file "src/and_jump.sv"
+set file "src/single_cycle/and_jump.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/zeroFlag.sv"
+set file "src/single_cycle/zeroFlag.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/top.sv"
+set file "src/single_cycle/top.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/nZeroFlag.sv"
+set file "src/single_cycle/nZeroFlag.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
-set file "src/or_gate.sv"
+set file "src/single_cycle/or_gate.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
@@ -403,7 +403,7 @@ set obj [get_filesets sim_1]
 set obj [get_filesets sim_1]
 set_property -name "sim_wrapper_top" -value "1" -objects $obj
 set_property -name "top" -value "adderPcPlus4_wrapper" -objects $obj
-set_property -name "top_file" -value [file normalize "${origin_dir}/src/wrappers/adderPcPlus4_wrapper.v"] -objects $obj
+set_property -name "top_file" -value [file normalize "${origin_dir}/src/single_cycle/wrappers/adderPcPlus4_wrapper.v"] -objects $obj
 set_property -name "top_lib" -value "xil_defaultlib" -objects $obj
 
 # Set 'utils_1' fileset object
@@ -416,94 +416,94 @@ set obj [get_filesets utils_1]
 
 # Adding sources referenced in BDs, if not already added
 if { [get_files [list reg_file.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/reg_file.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/reg_file.sv
 }
 if { [get_files [list reg_file_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/reg_file_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/reg_file_wrapper.v
 }
 if { [get_files [list program_counter.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/program_counter.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/program_counter.sv
 }
 if { [get_files [list program_counter_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/program_counter_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/program_counter_wrapper.v
 }
 if { [get_files [list mux_writeData.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/mux_writeData.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/mux_writeData.sv
 }
 if { [get_files [list mux_writeData_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/mux_writeData_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/mux_writeData_wrapper.v
 }
 if { [get_files [list mux_pcUpdate.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/mux_pcUpdate.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/mux_pcUpdate.sv
 }
 if { [get_files [list mux_pcUpdate_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/mux_pcUpdate_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/mux_pcUpdate_wrapper.v
 }
 if { [get_files [list mux_pcUpdate2.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/mux_pcUpdate2.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/mux_pcUpdate2.sv
 }
 if { [get_files [list mux_pcUpdate2_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/mux_pcUpdate2_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/mux_pcUpdate2_wrapper.v
 }
 if { [get_files [list mux_aluB.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/mux_aluB.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/mux_aluB.sv
 }
 if { [get_files [list mux_aluB_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/mux_aluB_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/mux_aluB_wrapper.v
 }
 if { [get_files [list mux_aluA.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/mux_aluA.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/mux_aluA.sv
 }
 if { [get_files [list mux_aluA_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/mux_aluA_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/mux_aluA_wrapper.v
 }
 if { [get_files [list inst_mem.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/inst_mem.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/inst_mem.sv
 }
 if { [get_files [list inst_mem_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/inst_mem_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/inst_mem_wrapper.v
 }
 if { [get_files [list imm_gen.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/imm_gen.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/imm_gen.sv
 }
 if { [get_files [list imm_gen_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/imm_gen_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/imm_gen_wrapper.v
 }
 if { [get_files [list data_mem.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/data_mem.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/data_mem.sv
 }
 if { [get_files [list data_mem_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/data_mem_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/data_mem_wrapper.v
 }
 if { [get_files [list control.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/control.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/control.sv
 }
 if { [get_files [list control_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/control_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/control_wrapper.v
 }
 if { [get_files [list alu_logic.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/alu_logic.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/alu_logic.sv
 }
 if { [get_files [list alu_logic_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/alu_logic_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/alu_logic_wrapper.v
 }
 if { [get_files [list alu_control.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/alu_control.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/alu_control.sv
 }
 if { [get_files [list alu_control_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/alu_control_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/alu_control_wrapper.v
 }
 if { [get_files [list adderPcPlusImm.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/adderPcPlusImm.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/adderPcPlusImm.sv
 }
 if { [get_files [list adderPcPlusImm_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/adderPcPlusImm_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/adderPcPlusImm_wrapper.v
 }
 if { [get_files [list adderPcPlus4.sv]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/adderPcPlus4.sv
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/adderPcPlus4.sv
 }
 if { [get_files [list adderPcPlus4_wrapper.v]] == "" } {
-  import_files -quiet -fileset sources_1 ${origin_dir}/src/wrappers/adderPcPlus4_wrapper.v
+  add_files -quiet -norecurse -fileset sources_1 ${origin_dir}/src/single_cycle/wrappers/adderPcPlus4_wrapper.v
 }
 
 
