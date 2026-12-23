@@ -1,3 +1,6 @@
 prj/
 a.zip
 __pycache__/
+scripts/vivado.log
+scripts/vivado.jou
+scripts/vivado_pid*.str
