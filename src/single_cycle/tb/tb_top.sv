@@ -18,9 +18,9 @@ module tb_top;
 
     // hierarchy shortcuts
     `define PC    dut.design_1_i.program_counter_wrap_0.inst.u_program_counter.pc
-    `define INSTR dut.design_1_i.unified_mem_wrapper_0.inst.u_unified_mem.instruction
+    `define INSTR dut.design_1_i.inst_mem_wrapper_0.inst.u_inst_mem.instruction
     `define RF    dut.design_1_i.reg_file_wrapper_0.inst.u_reg_file.reg_file_array
-    `define DMEM  dut.design_1_i.unified_mem_wrapper_0.inst.u_unified_mem.mem
+    `define DMEM  dut.design_1_i.data_mem_wrapper_0.inst.u_data_mem.mem
 
     // per-cycle trace
     always @(posedge clk) if (!rst)

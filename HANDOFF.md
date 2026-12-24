@@ -53,12 +53,13 @@ Install the C compiler: `sudo apt install gcc-riscv64-unknown-elf`.
 Decision: replace the two separate 1 KB memories (inst_mem, data_mem; both address 0) by ONE memory with two ports
 (fetch + load/store) in one address space, because C and Doom (const tables, WAD) assume a single address space.
 - Written (new files, not yet simulated): `unified_mem.sv`, `wrappers/unified_mem_wrapper.v` (default 64 KB).
-- **Block design NOT yet rewired** in the repo state when this was written. Wiring (delete inst_mem_wrapper_0 and
+- **Block design NOT yet rewired**: the exported `scripts/design_1_bd.tcl` is the working pre-unified design (slices + funct3 wire, old two memories). Wiring (delete inst_mem_wrapper_0 and
   data_mem_wrapper_0, add unified_mem_wrapper_0, keep default name):
   clk<-clk_0; fetchAddress<-program_counter_wrap_0/pc; instruction -> imm_gen, control, rs1/rs2/rd/f3/f7 slices;
   memRead,memWrite<-control; address<-alu_logic/result; writeData<-reg_file/readData2;
   funct3<-alu_control/funct3; readData -> mux_writeData/readData.
-- tb_top.sv already points at `unified_mem_wrapper_0` (instruction and mem array).
+- tb_top.sv currently points at the OLD `inst_mem_wrapper_0` / `data_mem_wrapper_0` (matches the exported pre-unified BD).
+  After rewiring, change the `INSTR` and `DMEM` defines to `unified_mem_wrapper_0.inst.u_unified_mem.instruction` / `.mem`.
 - After rewiring, export the BD: with the BD open run in the Tcl console
   `write_bd_tcl -force <repo>/scripts/design_1_bd.tcl` and commit it. r32d.tcl sources that file when present
   (otherwise it rebuilds an OLD, wrong block design and prints a warning).
