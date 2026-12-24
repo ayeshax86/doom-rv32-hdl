@@ -36,8 +36,8 @@ module tb_top;
         for (int i = 0; i < 32; i++)
             $display("x%0d = %08h (%0d)", i, `RF[i], $signed(`RF[i]));
 
-        $display("\n---- Data mem (first 32 words) ----");
-        for (int i = 0; i < 32; i++)
+        $display("\n---- Data mem (first 48 words) ----");
+        for (int i = 0; i < 48; i++)
             $display("mem[%0d] @%03h = %08h", i, i*4, `DMEM[i]);
 
         $finish;

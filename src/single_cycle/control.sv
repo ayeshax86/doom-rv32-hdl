@@ -105,7 +105,7 @@ output logic [2:0]f
      jump =0;
      mux_jalrTarget_sel = 0;
      mux_writeData_sel = 2'b00;
-     f = 3'b100;
+     f = 3'b101; // R-type flag: alu_control only treats funct7=0100000 as SUB when f==101
      end
      
      ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

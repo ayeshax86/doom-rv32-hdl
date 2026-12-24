@@ -52,7 +52,7 @@ input logic [2:0] f
     2'b01: begin // R, I type
     if ( f3 == 3'b000) begin
     
-        if (f7 == 7'b0100000) begin
+        if (f == 3'b101 && f7 == 7'b0100000) begin // SUB only for R-type (addi imm bits must not trigger it)
         aluCtrl = 4'b1001;
         funct3 = 3'b000;
         end

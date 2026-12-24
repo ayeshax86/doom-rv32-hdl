@@ -88,13 +88,15 @@ branch_test('bge', 8, 14, True)                                 # 27
 branch_test('bltu', 8, 14, True)                                # 28  240 < 0xFFFFFFF0
 branch_test('bgeu', 14, 8, True)                                # 29
 
+addi(9,0,1024);              save(9,  0x400)                    # addi imm=0x400 must ADD, not SUB
+
 addi(4,0,0)
 a = pc(); auipc(2,0); addi(2,2,16); jalr(3,2,0); addi(4,0,99)   # jalr -> skips addi x4
 save(3, a + 12)                                                 # 30 link = addr of skipped addi
 save(4, 0)                                                      # 31 x4 must be untouched
 
 emit(0x00000063)                                                # beq x0,x0,0  (end loop)
-assert n[0] <= 31
+assert n[0] <= 47, n[0]
 
 # ---------- modes ----------
 here = os.path.dirname(os.path.abspath(__file__))
