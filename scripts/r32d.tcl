@@ -67,6 +67,9 @@ proc checkRequiredFiles { origin_dir} {
  "[file normalize "$origin_dir/src/single_cycle/wrappers/adderPcPlusImm_wrapper.v"]"\
  "[file normalize "$origin_dir/src/single_cycle/adderPcPlus4.sv"]"\
  "[file normalize "$origin_dir/src/single_cycle/wrappers/adderPcPlus4_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/unified_mem.sv"]"\
+ "[file normalize "$origin_dir/src/single_cycle/wrappers/unified_mem_wrapper.v"]"\
+ "[file normalize "$origin_dir/src/single_cycle/tb/tb_top.sv"]"\
  "[file normalize "$origin_dir/src/single_cycle/reg_file.mem"]"\
  "[file normalize "$origin_dir/src/single_cycle/inst_mem_file.mem"]"\
  "[file normalize "$origin_dir/src/single_cycle/and_jump.sv"]"\
@@ -260,6 +263,8 @@ set files [list \
  [file normalize "${origin_dir}/src/single_cycle/wrappers/adderPcPlusImm_wrapper.v" ]\
  [file normalize "${origin_dir}/src/single_cycle/adderPcPlus4.sv" ]\
  [file normalize "${origin_dir}/src/single_cycle/wrappers/adderPcPlus4_wrapper.v" ]\
+ [file normalize "${origin_dir}/src/single_cycle/unified_mem.sv" ]\
+ [file normalize "${origin_dir}/src/single_cycle/wrappers/unified_mem_wrapper.v" ]\
  [file normalize "${origin_dir}/src/single_cycle/reg_file.mem" ]\
  [file normalize "${origin_dir}/src/single_cycle/inst_mem_file.mem" ]\
  [file normalize "${origin_dir}/src/single_cycle/and_jump.sv" ]\
@@ -342,6 +347,10 @@ set file "src/single_cycle/adderPcPlus4.sv"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
 
+set file "src/single_cycle/unified_mem.sv"
+set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
+set_property -name "file_type" -value "SystemVerilog" -objects $file_obj
+
 set file "src/single_cycle/reg_file.mem"
 set file_obj [get_files -of_objects [get_filesets sources_1] [list "*$file"]]
 set_property -name "file_type" -value "Memory File" -objects $file_obj
@@ -401,9 +410,10 @@ set obj [get_filesets sim_1]
 
 # Set 'sim_1' fileset properties
 set obj [get_filesets sim_1]
-set_property -name "sim_wrapper_top" -value "1" -objects $obj
-set_property -name "top" -value "adderPcPlus4_wrapper" -objects $obj
-set_property -name "top_file" -value [file normalize "${origin_dir}/src/single_cycle/wrappers/adderPcPlus4_wrapper.v"] -objects $obj
+add_files -quiet -norecurse -fileset sim_1 [file normalize "${origin_dir}/src/single_cycle/tb/tb_top.sv"]
+set_property -name "sim_wrapper_top" -value "0" -objects $obj
+set_property -name "top" -value "tb_top" -objects $obj
+set_property -name "top_file" -value [file normalize "${origin_dir}/src/single_cycle/tb/tb_top.sv"] -objects $obj
 set_property -name "top_lib" -value "xil_defaultlib" -objects $obj
 
 # Set 'utils_1' fileset object
@@ -921,7 +931,16 @@ proc cr_bd_design_1 { parentCell } {
 }
 # End of cr_bd_design_1()
 
-cr_bd_design_1 ""
+# The embedded cr_bd_design_1 above is an OLD snapshot. The current block design is exported from
+# Vivado with:  write_bd_tcl -force <root>/scripts/design_1_bd.tcl   (run with the BD open)
+set _bd_tcl_ [file normalize "${origin_dir}/scripts/design_1_bd.tcl"]
+if { [file exists $_bd_tcl_] } {
+  puts "INFO: building block design from $_bd_tcl_"
+  source $_bd_tcl_
+} else {
+  puts "WARNING: $_bd_tcl_ not found - building the OLD embedded block design (outdated!)"
+  cr_bd_design_1 ""
+}
 set_property REGISTERED_WITH_MANAGER "1" [get_files design_1.bd ] 
 set_property SYNTH_CHECKPOINT_MODE "Hierarchical" [get_files design_1.bd ] 
 
