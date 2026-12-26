@@ -1,77 +1,58 @@
-# Handoff: RV32I single-cycle CPU -> Doom (read this first)
+﻿# Handoff for Claude at work
 
-Paste this file (or point your assistant at the repo) to continue the work in a new chat.
+This project starts with an existing single-cycle RV32I CPU in SystemVerilog using a Harvard architecture. The goal is to run compiled C and eventually Doom on the AMD VCK190 (XCVC1902), using this RV32 core to execute the program.
 
-## Goal
-Build a single-cycle RV32I CPU (Vivado block design, VCK190 / xcvc1902) and eventually run Doom on it.
-The owner has an **exam on this design**, so explain *why* things work, not only what to change.
+## Where to pick up
 
-## How the owner wants to be helped
-- Short, to-the-point answers. Teach concepts tied to their own modules as you go.
-- **Never change RTL without asking first.** (Testbench / scripts / software are fine to edit.)
-- They run Vivado themselves; the assistant has no Vivado. Ask them to run the sim, then read
-  `prj/r32d.sim/sim_1/behav/xsim/simulate.log`. Wait for the `$finish called` line before judging a log.
-- `sudo` needs their password; they run installs themselves.
-- Commit/push only when asked.
+The unified-memory block design is wired, exported, and verified in Vivado simulation. **All 32 RV32I tests passed**, and the simulation reached `$finish` at 2025 ns. The checked-in `inst_mem_file.mem` is the 89-instruction RV32I test image. The next task is a compiled C test that exercises constants and globals in unified memory. Hardware bring-up is still ahead.
 
-## Repo layout (github.com/ayeshax86/doom-rv32-hdl)
-```
-src/single_cycle/*.sv           RTL modules (control, alu_control, alu_logic, imm_gen, reg_file, ...)
-src/single_cycle/wrappers/*.v   plain-Verilog wrappers used as block-design module references
-src/single_cycle/tb/            tb_top.sv (testbench), rv_test.py (test program generator + checker)
-src/single_cycle/*.mem          inst_mem_file.mem (program image), reg_file.mem
-sw/                             C flow: start.S, linker.ld, test.c, build.sh, bin2mem.py
-scripts/r32d.tcl                recreates the Vivado project (portable, paths relative to repo root)
-scripts/design_1_bd.tcl         EXPORTED current block design (see "Block design" below)
-prj/                            generated Vivado project  (git-ignored, do not edit)
-```
-Only `src/` and `scripts/` (+ `sw/`) are tracked. Vivado reads the files in `src/single_cycle` in place
-(`add_files`, no copies). Edit only there.
+The owner runs Vivado. Ask before changing any CPU RTL. Testbench, scripts, and software can be edited as needed. Explain concepts using the project's modules because the owner is studying this design for an exam. Keep explanations focused, with enough detail to explain why each change matters. Commit or push only when asked.
 
-## Recreate the project
-Vivado 2024.2 Tcl console: `source <repo>/scripts/r32d.tcl` (creates `prj/`).
-Install the C compiler: `sudo apt install gcc-riscv64-unknown-elf`.
+## Recreate and run the verified design
 
-## Verified so far
-- 32-test RV32I program passes 32/32: `python3 src/single_cycle/tb/rv_test.py gen` writes the program,
-  run the sim, then `python3 src/single_cycle/tb/rv_test.py check prj/r32d.sim/sim_1/behav/xsim/simulate.log`.
-- Compiled C runs: `sw/build.sh` (rv32i, ilp32) then `sw/build.sh install`; sum-of-array test returns 56 (x10=0x38), sp ends 0x400.
-- Simulator copies `inst_mem_file.mem` into its folder only on a **fresh launch** (Close Simulation, then Run Behavioral
-  Simulation). A plain Restart reuses the stale copy.
+- In the Vivado 2024.2 Tcl console, run `source <repo>/scripts/r32d.tcl`. It creates the ignored `prj/` directory and sources the current `scripts/design_1_bd.tcl`. The embedded fallback in `r32d.tcl` is the obsolete design.
+- The owner already exported the new block design to `scripts/design_1_bd.tcl`. After future BD changes, save and export it with `write_bd_tcl -force <repo>/scripts/design_1_bd.tcl`. If generated HDL still references the old blocks, generate output products for `design_1`.
+- From the repo root, run `python src/single_cycle/tb/rv_test.py gen` to regenerate the RV32I image. Use `python3` where that is the Python launcher.
+- Close any open simulation, launch **Run Behavioral Simulation**, and use **Run All**. A fresh launch copies the current memory image into the simulation directory. A restart can reuse the old copy.
+- Wait for `$finish called` in `prj/r32d.sim/sim_1/behav/xsim/simulate.log`, then run `python src/single_cycle/tb/rv_test.py check prj/r32d.sim/sim_1/behav/xsim/simulate.log`. Expected summary is `32/32 passed`.
 
-## Bugs found and fixed (good exam material)
-1. Reg-file and ALU-control ports were fed instr[4:0]/[2:0]/[6:0] (truncation of the 32-bit bus). Fixed with Slice blocks:
-   rs1=[19:15], rs2=[24:20], rd=[11:7], funct3=[14:12], funct7=[31:25].
-2. `lui`/`auipc`: imm_gen had no U-type case.
-3. Branches: ALU only did equal; added a `funct3` input to alu_logic so beq/bne/blt/bge/bltu/bgeu work
-   (`alu_control.funct3` wired to `alu_logic.funct3`).
-4. `lbu`/`lhu` missing in data_mem.
-5. `addi` with imm 1024..1055 decoded as SUB (funct7 bit pattern 0100000 is part of the immediate for I-type).
-   Fixed: control sends f=3'b101 for R-type; alu_control uses SUB only if f==101 && funct7==0100000.
+The project adds sources from `src/single_cycle/` in place. SystemVerilog modules are there, plain-Verilog BD module references are under `wrappers/`, and the testbench and checker are under `tb/`. Change the source files and tracked Tcl exports. Vivado regenerates the contents of `prj/`.
 
-## Current work in progress: unified memory (modified Harvard)
-Decision: replace the two separate 1 KB memories (inst_mem, data_mem; both address 0) by ONE memory with two ports
-(fetch + load/store) in one address space, because C and Doom (const tables, WAD) assume a single address space.
-- Written (new files, not yet simulated): `unified_mem.sv`, `wrappers/unified_mem_wrapper.v` (default 64 KB).
-- **Block design NOT yet rewired**: the exported `scripts/design_1_bd.tcl` is the working pre-unified design (slices + funct3 wire, old two memories). Wiring (delete inst_mem_wrapper_0 and
-  data_mem_wrapper_0, add unified_mem_wrapper_0, keep default name):
-  clk<-clk_0; fetchAddress<-program_counter_wrap_0/pc; instruction -> imm_gen, control, rs1/rs2/rd/f3/f7 slices;
-  memRead,memWrite<-control; address<-alu_logic/result; writeData<-reg_file/readData2;
-  funct3<-alu_control/funct3; readData -> mux_writeData/readData.
-- tb_top.sv currently points at the OLD `inst_mem_wrapper_0` / `data_mem_wrapper_0` (matches the exported pre-unified BD).
-  After rewiring, change the `INSTR` and `DMEM` defines to `unified_mem_wrapper_0.inst.u_unified_mem.instruction` / `.mem`.
-- After rewiring, export the BD: with the BD open run in the Tcl console
-  `write_bd_tcl -force <repo>/scripts/design_1_bd.tcl` and commit it. r32d.tcl sources that file when present
-  (otherwise it rebuilds an OLD, wrong block design and prints a warning).
+## How the memory and datapath work
 
-## Next steps
-1. Rewire BD, validate, export `design_1_bd.tcl`.
-2. Software for one address space: linker.ld with .text/.rodata/.data/.bss and stack at top of memory; build.sh/bin2mem.py
-   must keep data sections (currently discarded) and write one image.
-3. rv_test.py stores its results at addresses 4..0x7C, which is now where the code lives (it would overwrite itself):
-   move results/scratch to a high base (e.g. 0x400+) and dump that range in tb_top.sv.
-4. C test with a `const` string and a global variable.
-5. Memory-mapped I/O (UART/framebuffer), software multiply (or M extension), memcpy/memset.
-6. FPGA: block RAM/UltraRAM read synchronously, but this CPU reads memory combinationally; needs a redesign
-   (e.g. falling-edge memory or stalling). 1 KB arrays are fine as-is; megabytes are not.
-7. Doom itself (sizes: original needs ~4 MB RAM; shareware WAD ~4 MB, verify with the chosen port).
+The original Harvard design used two independent 1 KiB arrays, so instruction fetch and a data access at the same byte address could see different words. The current design has a 64 KiB shared array in `unified_mem.sv` with a fetch port and a load/store port. Both reads are combinational, and stores commit at the rising clock edge. For byte address `0x404`, the word index is `0x404 / 4 = 257`. Low address bits select the byte or halfword within a word. The memory initializes from `inst_mem_file.mem`, which can hold both code and initialized data.
+
+| Unified memory pin | Block design connection |
+| --- | --- |
+| `clk` | `clk_0` |
+| `fetchAddress` | `program_counter_wrap_0/pc` |
+| `instruction` | `imm_gen_wrapper_0/instruction`, `control_wrapper_0/instruction`, and `Din` on `xlslice_0` through `xlslice_4` |
+| `address` | `alu_logic_wrapper_0/result` |
+| `writeData` | `reg_file_wrapper_0/readData2` |
+| `memRead`, `memWrite` | Matching outputs on `control_wrapper_0` |
+| `funct3` | `alu_control_wrapper_0/funct3` |
+| `readData` | `mux_writeData_wrapper_0/readData` |
+
+The memory instance is `unified_mem_wrapper_0`. In `tb_top.sv`, the instruction and array paths go through `dut.design_1_i.unified_mem_wrapper_0.inst.u_unified_mem`. The checker looks for results at byte addresses `0x404–0x480`. The load/store scratch word is at `0x500`, and the testbench dumps words 256–303. The original low result slots would overwrite instructions in unified memory.
+
+### Earlier fixes worth explaining in the manual
+
+- Explicit slices route `rs1=[19:15]`, `rs2=[24:20]`, `rd=[11:7]`, `funct3=[14:12]`, and `funct7=[31:25]`. Without the slices, narrow input ports took the low bits of the instruction.
+- `imm_gen` handles the U-type immediates for LUI and AUIPC. LUI shifts in the ALU, while AUIPC adds the already shifted immediate to the PC.
+- `alu_logic` uses `funct3` to select the six branch comparisons. Unsigned byte and halfword loads zero-extend their data.
+- ADDI immediates 1024–1055 share the same upper bit pattern as SUB. `alu_control` now checks the R-type flag before interpreting that pattern as SUB.
+
+## Next task: verify the C memory layout
+
+The old stack-array C test returned 56 on the Harvard design. After the switch, `sw/start.S` was updated to use stack top `0x10000` and write the return value to `0x404`. The updated build linked successfully and these addresses were checked in disassembly. It has yet to run in unified-memory simulation.
+
+1. Update `sw/linker.ld` to explicitly lay out `.text`, `.rodata`, `.data`, and `.bss`. Keep code and data clear of the fixed result slot at `0x404`, or move that slot in both startup and the testbench. Reserve stack space and give startup a defined way to clear `.bss`.
+2. Update `sw/bin2mem.py` for the unified image. It currently enforces the old 256-word limit. Keep the linker-assigned offsets and initialized section contents when converting the ELF through `objcopy` to the little-endian word image. Check the ELF section addresses and disassembly.
+3. Build a small C test that loads a character from a constant string, reads and updates an initialized writable global, and reads a zero-initialized global. Make sure the compiled code actually performs those accesses. One possible expected return is 72 from adding ASCII `A` (65) to a global initialized to 7.
+4. Build with `bash sw/build.sh [file.c]` using `riscv64-unknown-elf-gcc` (`rv32i`, `ilp32`). Install with `bash sw/build.sh install`, which replaces the active image. Run a fresh Vivado simulation to `$finish` and inspect the result slot. Restore the RV32I regression image with `rv_test.py gen` when done.
+
+## Roadmap after the C test
+
+- **First board output.** Add a memory-mapped LED register, simulate a program that lights the LED on success, then add VCK190 clock, reset, LED constraints, and CIPS. Run synthesis and implementation, check timing and memory utilization, generate a `.pdi`, and program over JTAG. If 64 KiB of combinational-read memory causes fit or timing trouble, evaluate a smaller memory for the LED demo.
+- **UART, timer, and DDR.** Print a boot message, add a millisecond timer, and build a memory interface that lets the CPU stall for outstanding DDR accesses. Prove DDR stores and loads first, then instruction fetch by jumping to a small program in DDR.
+- **Doom bring-up.** Add a bare-metal runtime and loader, put the program and a user-provided WAD in DDR, and verify a framebuffer with a test pattern on the display. Connect DoomGeneric's frame, time, and input hooks. Bring up the title screen, start a level, and verify that controls update the view. Measure stalls and frame rate before optimizing.

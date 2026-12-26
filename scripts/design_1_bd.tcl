@@ -46,7 +46,7 @@ if { [string first $scripts_vivado_version $current_vivado_version] == -1 } {
 
 # The design that will be created by this Tcl script contains the following 
 # module references:
-# reg_file_wrapper, program_counter_wrapper, mux_writeData_wrapper, mux_pcUpdate_wrapper, mux_pcUpdate2_wrapper, mux_aluB_wrapper, mux_aluA_wrapper, inst_mem_wrapper, imm_gen_wrapper, data_mem_wrapper, control_wrapper, alu_logic_wrapper, alu_control_wrapper, adderPcPlusImm_wrapper, adderPcPlus4_wrapper
+# reg_file_wrapper, program_counter_wrapper, mux_writeData_wrapper, mux_pcUpdate_wrapper, mux_pcUpdate2_wrapper, mux_aluB_wrapper, mux_aluA_wrapper, imm_gen_wrapper, control_wrapper, alu_logic_wrapper, alu_control_wrapper, adderPcPlusImm_wrapper, adderPcPlus4_wrapper, unified_mem_wrapper
 
 # Please add the sources of those modules before sourcing this Tcl script.
 
@@ -171,14 +171,13 @@ mux_pcUpdate_wrapper\
 mux_pcUpdate2_wrapper\
 mux_aluB_wrapper\
 mux_aluA_wrapper\
-inst_mem_wrapper\
 imm_gen_wrapper\
-data_mem_wrapper\
 control_wrapper\
 alu_logic_wrapper\
 alu_control_wrapper\
 adderPcPlusImm_wrapper\
 adderPcPlus4_wrapper\
+unified_mem_wrapper\
 "
 
    set list_mods_missing ""
@@ -323,17 +322,6 @@ proc create_root_design { parentCell } {
      return 1
    }
   
-  # Create instance: inst_mem_wrapper_0, and set properties
-  set block_name inst_mem_wrapper
-  set block_cell_name inst_mem_wrapper_0
-  if { [catch {set inst_mem_wrapper_0 [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
-     catch {common::send_gid_msg -ssname BD::TCL -id 2095 -severity "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-     return 1
-   } elseif { $inst_mem_wrapper_0 eq "" } {
-     catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-     return 1
-   }
-  
   # Create instance: imm_gen_wrapper_0, and set properties
   set block_name imm_gen_wrapper
   set block_cell_name imm_gen_wrapper_0
@@ -341,17 +329,6 @@ proc create_root_design { parentCell } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2095 -severity "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    } elseif { $imm_gen_wrapper_0 eq "" } {
-     catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-     return 1
-   }
-  
-  # Create instance: data_mem_wrapper_0, and set properties
-  set block_name data_mem_wrapper
-  set block_cell_name data_mem_wrapper_0
-  if { [catch {set data_mem_wrapper_0 [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
-     catch {common::send_gid_msg -ssname BD::TCL -id 2095 -severity "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-     return 1
-   } elseif { $data_mem_wrapper_0 eq "" } {
      catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
      return 1
    }
@@ -480,6 +457,17 @@ proc create_root_design { parentCell } {
   ] $xlslice_4
 
 
+  # Create instance: unified_mem_wrapper_0, and set properties
+  set block_name unified_mem_wrapper
+  set block_cell_name unified_mem_wrapper_0
+  if { [catch {set unified_mem_wrapper_0 [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+     catch {common::send_gid_msg -ssname BD::TCL -id 2095 -severity "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+   } elseif { $unified_mem_wrapper_0 eq "" } {
+     catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+   }
+  
   # Create port connections
   connect_bd_net -net BEQ_flag_Res  [get_bd_pins BEQ_flag/Res] \
   [get_bd_pins PC_plus_OFF_flag/Op1]
@@ -498,19 +486,19 @@ proc create_root_design { parentCell } {
   [get_bd_pins alu_logic_wrapper_0/aluCtrl]
   connect_bd_net -net alu_control_wrapper_0_funct3  [get_bd_pins alu_control_wrapper_0/funct3] \
   [get_bd_pins alu_logic_wrapper_0/funct3] \
-  [get_bd_pins data_mem_wrapper_0/funct3]
+  [get_bd_pins unified_mem_wrapper_0/funct3]
   connect_bd_net -net alu_logic_wrapper_0_nzero  [get_bd_pins alu_logic_wrapper_0/nzero] \
   [get_bd_pins BNE_flag/Op2]
   connect_bd_net -net alu_logic_wrapper_0_result  [get_bd_pins alu_logic_wrapper_0/result] \
-  [get_bd_pins data_mem_wrapper_0/address] \
   [get_bd_pins mux_pcUpdate2_wrapper_0/jalrTarget] \
-  [get_bd_pins mux_writeData_wrapper_0/aluResult]
+  [get_bd_pins mux_writeData_wrapper_0/aluResult] \
+  [get_bd_pins unified_mem_wrapper_0/address]
   connect_bd_net -net alu_logic_wrapper_0_zero  [get_bd_pins alu_logic_wrapper_0/zero] \
   [get_bd_pins BEQ_flag/Op2]
   connect_bd_net -net clk_0_1  [get_bd_ports clk_0] \
-  [get_bd_pins data_mem_wrapper_0/clk] \
   [get_bd_pins program_counter_wrap_0/clk] \
-  [get_bd_pins reg_file_wrapper_0/clk]
+  [get_bd_pins reg_file_wrapper_0/clk] \
+  [get_bd_pins unified_mem_wrapper_0/clk]
   connect_bd_net -net control_wrapper_0_aluOp  [get_bd_pins control_wrapper_0/aluOp] \
   [get_bd_pins alu_control_wrapper_0/aluOp]
   connect_bd_net -net control_wrapper_0_aluSrcA  [get_bd_pins control_wrapper_0/aluSrcA] \
@@ -525,21 +513,19 @@ proc create_root_design { parentCell } {
   connect_bd_net -net control_wrapper_0_jump  [get_bd_pins control_wrapper_0/jump] \
   [get_bd_pins PC_plus_OFF_flag2/Op2]
   connect_bd_net -net control_wrapper_0_memRead  [get_bd_pins control_wrapper_0/memRead] \
-  [get_bd_pins data_mem_wrapper_0/memRead]
+  [get_bd_pins unified_mem_wrapper_0/memRead]
   connect_bd_net -net control_wrapper_0_memWrite  [get_bd_pins control_wrapper_0/memWrite] \
-  [get_bd_pins data_mem_wrapper_0/memWrite]
+  [get_bd_pins unified_mem_wrapper_0/memWrite]
   connect_bd_net -net control_wrapper_0_mux_jalrTarget_sel  [get_bd_pins control_wrapper_0/mux_jalrTarget_sel] \
   [get_bd_pins mux_pcUpdate2_wrapper_0/mux_pcUpdate2_sel]
   connect_bd_net -net control_wrapper_0_mux_writeData_sel  [get_bd_pins control_wrapper_0/mux_writeData_sel] \
   [get_bd_pins mux_writeData_wrapper_0/mux_writeData_sel]
   connect_bd_net -net control_wrapper_0_regWrite  [get_bd_pins control_wrapper_0/regWrite] \
   [get_bd_pins reg_file_wrapper_0/regWrite]
-  connect_bd_net -net data_mem_wrapper_0_readData  [get_bd_pins data_mem_wrapper_0/readData] \
-  [get_bd_pins mux_writeData_wrapper_0/readData]
   connect_bd_net -net imm_gen_wrapper_0_imm_out  [get_bd_pins imm_gen_wrapper_0/imm_out] \
   [get_bd_pins adderPcPlusImm_wrapp_0/offset] \
   [get_bd_pins mux_aluB_wrapper_0/imm]
-  connect_bd_net -net inst_mem_wrapper_0_instruction  [get_bd_pins inst_mem_wrapper_0/instruction] \
+  connect_bd_net -net inst_mem_wrapper_0_instruction  [get_bd_pins unified_mem_wrapper_0/instruction] \
   [get_bd_pins xlslice_0/Din] \
   [get_bd_pins xlslice_1/Din] \
   [get_bd_pins xlslice_2/Din] \
@@ -560,15 +546,17 @@ proc create_root_design { parentCell } {
   connect_bd_net -net program_counter_wrap_0_pc  [get_bd_pins program_counter_wrap_0/pc] \
   [get_bd_pins adderPcPlus4_wrapper_0/pc] \
   [get_bd_pins adderPcPlusImm_wrapp_0/pc] \
-  [get_bd_pins inst_mem_wrapper_0/readAddress] \
-  [get_bd_pins mux_aluA_wrapper_0/pc]
+  [get_bd_pins mux_aluA_wrapper_0/pc] \
+  [get_bd_pins unified_mem_wrapper_0/fetchAddress]
   connect_bd_net -net reg_file_wrapper_0_readData1  [get_bd_pins reg_file_wrapper_0/readData1] \
   [get_bd_pins mux_aluA_wrapper_0/rs1]
   connect_bd_net -net reg_file_wrapper_0_readData2  [get_bd_pins reg_file_wrapper_0/readData2] \
-  [get_bd_pins data_mem_wrapper_0/writeData] \
-  [get_bd_pins mux_aluB_wrapper_0/rs2]
+  [get_bd_pins mux_aluB_wrapper_0/rs2] \
+  [get_bd_pins unified_mem_wrapper_0/writeData]
   connect_bd_net -net rst_0_1  [get_bd_ports rst_0] \
   [get_bd_pins program_counter_wrap_0/rst]
+  connect_bd_net -net unified_mem_wrapper_0_readData  [get_bd_pins unified_mem_wrapper_0/readData] \
+  [get_bd_pins mux_writeData_wrapper_0/readData]
   connect_bd_net -net xlslice_0_Dout  [get_bd_pins xlslice_0/Dout] \
   [get_bd_pins reg_file_wrapper_0/readReg1]
   connect_bd_net -net xlslice_1_Dout  [get_bd_pins xlslice_1/Dout] \

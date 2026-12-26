@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """RV32I test #2.   python3 rv_test.py gen            -> writes inst_mem_file.mem
-                    python3 rv_test.py check <sim.log> -> compares mem[1..31] with expected
-Each test stores its result at data-mem word N (address 4*N)."""
+                    python3 rv_test.py check <sim.log> -> compares results with expected
+Each test stores its result at byte address 0x400 + 4*N."""
 import sys, re, os
+
+RESULT_BASE = 0x400
+SCRATCH_BASE = 0x500
 
 # ---------- tiny assembler ----------
 def R(f7, rs2, rs1, f3, rd, op): return (f7<<25)|(rs2<<20)|(rs1<<15)|(f3<<12)|(rd<<7)|op
@@ -43,7 +46,10 @@ def bcc(name, a, b): emit(B(8, b, a, {'beq':0,'bne':1,'blt':4,'bge':5,'bltu':6,'
 
 n = [0]
 def save(reg, val):            # store reg to next result slot, remember expected value
-    n[0] += 1; sw(reg, 4*n[0], 0); expect[n[0]] = val & 0xFFFFFFFF
+    n[0] += 1
+    address = RESULT_BASE + 4*n[0]
+    sw(reg, address, 0)
+    expect[address // 4] = val & 0xFFFFFFFF
 
 def branch_test(name, a, b, taken):   # x1 = 0 if branch taken (skips addi), else 1
     addi(1,0,0); bcc(name,a,b); addi(1,1,1); save(1, 0 if taken else 1)
@@ -71,14 +77,14 @@ sll(9,8,22);                 save(9,  0xF00)                    # 14 sll
 srl(9,14,22);                save(9,  0x0FFFFFFF)               # 15 srl
 sra(9,14,22);                save(9,  0xFFFFFFFF)               # 16 sra
 
-sb(8, 0x100, 0)              # byte  0xF0 -> 0x100
-sh(14,0x102, 0)              # half  0xFFF0 -> 0x102
-lw(9,  0x100,0);             save(9,  0xFFF000F0)               # 17 lw
-lb(9,  0x100,0);             save(9,  0xFFFFFFF0)               # 18 lb  (sign-ext)
-lh(9,  0x102,0);             save(9,  0xFFFFFFF0)               # 19 lh  (sign-ext)
-lb(9,  0x103,0);             save(9,  0xFFFFFFFF)               # 20 lb  byte 3
-lbu(9, 0x100,0);             save(9,  0xF0)                     # 21 lbu
-lhu(9, 0x102,0);             save(9,  0xFFF0)                   # 22 lhu
+sb(8, SCRATCH_BASE, 0)         # byte 0xF0
+sh(14, SCRATCH_BASE + 2, 0)    # halfword 0xFFF0
+lw(9, SCRATCH_BASE, 0);       save(9,  0xFFF000F0)               # 17 lw
+lb(9, SCRATCH_BASE, 0);       save(9,  0xFFFFFFF0)               # 18 lb  (sign-ext)
+lh(9, SCRATCH_BASE + 2, 0);   save(9,  0xFFFFFFF0)               # 19 lh  (sign-ext)
+lb(9, SCRATCH_BASE + 3, 0);   save(9,  0xFFFFFFFF)               # 20 lb  byte 3
+lbu(9, SCRATCH_BASE, 0);      save(9,  0xF0)                     # 21 lbu
+lhu(9, SCRATCH_BASE + 2, 0);  save(9,  0xFFF0)                   # 22 lhu
 
 branch_test('bne', 5, 6, True)                                  # 23
 branch_test('beq', 5, 6, False)                                 # 24
@@ -97,6 +103,7 @@ save(4, 0)                                                      # 31 x4 must be 
 
 emit(0x00000063)                                                # beq x0,x0,0  (end loop)
 assert n[0] <= 47, n[0]
+assert pc() <= RESULT_BASE, "test code overlaps result memory"
 
 # ---------- modes ----------
 here = os.path.dirname(os.path.abspath(__file__))
@@ -110,8 +117,8 @@ else:
         m = re.match(r'mem\[(\d+)\] @\w+ = ([0-9a-fA-FxXzZ]+)', l)
         if m: got[int(m[1])] = m[2].lower()
     bad = 0
-    for i, v in sorted(expect.items()):
+    for test_number, (i, v) in enumerate(sorted(expect.items()), start=1):
         g = got.get(i, 'missing'); ok = g == '%08x' % v
         bad += not ok
-        print(f'test {i:2d}: expected {v:08x}  got {g}  {"PASS" if ok else "FAIL"}')
+        print(f'test {test_number:2d}: expected {v:08x}  got {g}  {"PASS" if ok else "FAIL"}')
     print(f'\n{len(expect)-bad}/{len(expect)} passed')
