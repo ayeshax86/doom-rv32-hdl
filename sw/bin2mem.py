@@ -1,6 +1,18 @@
 import sys
-d = open(sys.argv[1],'rb').read()
-d += b'\0' * (-len(d) % 4)
-w = ['%08X' % int.from_bytes(d[i:i+4],'little') for i in range(0,len(d),4)]
-assert len(w) <= 256, f'{len(w)} words > 256-word instruction memory'
-open(sys.argv[2],'w').write('\n'.join(w)+'\n'); print(len(w),'words ->',sys.argv[2])
+from pathlib import Path
+
+MEMORY_BYTES = 64 * 1024
+WORD_BYTES = 4
+
+source, output = map(Path, sys.argv[1:])
+image = source.read_bytes()
+if len(image) > MEMORY_BYTES:
+    sys.exit(f"{len(image)} bytes exceeds {MEMORY_BYTES}-byte unified memory")
+
+image += b"\0" * (-len(image) % WORD_BYTES)
+words = [
+    f"{int.from_bytes(image[offset:offset + WORD_BYTES], 'little'):08X}"
+    for offset in range(0, len(image), WORD_BYTES)
+]
+output.write_text("\n".join(words) + "\n", encoding="ascii")
+print(f"{len(words)} words -> {output}")

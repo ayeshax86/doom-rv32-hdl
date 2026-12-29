@@ -4,15 +4,17 @@ This project starts with an existing single-cycle RV32I CPU in SystemVerilog usi
 
 ## Where to pick up
 
-The unified-memory block design is wired, exported, and verified in Vivado simulation. **All 32 RV32I tests passed**, and the simulation reached `$finish` at 2025 ns. The checked-in `inst_mem_file.mem` is the 89-instruction RV32I test image. The next task is a compiled C test that exercises constants and globals in unified memory. Hardware bring-up is still ahead.
+The unified-memory block design is wired, exported, and verified in Vivado simulation. **All 32 RV32I tests passed**, and that simulation reached `$finish` at 2025 ns. The checked-in `inst_mem_file.mem` now contains the **compiled C test**. The build and image were verified locally. The office run is the first Vivado simulation of this C image.
+
+Pull `main` at the office. Open the Vivado project, launch a fresh **Run Behavioral Simulation**, and select **Run All**. After `$finish called`, check for **`mem[257] @404 = 00000048`** in `prj/r32d.sim/sim_1/behav/xsim/simulate.log`. The checked-in image is ready to run. Generating the RV32I regression first would replace it.
 
 The owner runs Vivado. Ask before changing any CPU RTL. Testbench, scripts, and software can be edited as needed. Explain concepts using the project's modules because the owner is studying this design for an exam. Keep explanations focused, with enough detail to explain why each change matters. Commit or push only when asked.
 
-## Recreate and run the verified design
+## Recreate the design and run the RV32I regression
 
 - In the Vivado 2024.2 Tcl console, run `source <repo>/scripts/r32d.tcl`. It creates the ignored `prj/` directory and sources the current `scripts/design_1_bd.tcl`. The embedded fallback in `r32d.tcl` is the obsolete design.
 - The owner already exported the new block design to `scripts/design_1_bd.tcl`. After future BD changes, save and export it with `write_bd_tcl -force <repo>/scripts/design_1_bd.tcl`. If generated HDL still references the old blocks, generate output products for `design_1`.
-- From the repo root, run `python src/single_cycle/tb/rv_test.py gen` to regenerate the RV32I image. Use `python3` where that is the Python launcher.
+- After checking the C result, run `python src/single_cycle/tb/rv_test.py gen` from the repo root to replace the active image with the 89-instruction RV32I regression. Use `python3` where that is the Python launcher.
 - Close any open simulation, launch **Run Behavioral Simulation**, and use **Run All**. A fresh launch copies the current memory image into the simulation directory. A restart can reuse the old copy.
 - Wait for `$finish called` in `prj/r32d.sim/sim_1/behav/xsim/simulate.log`, then run `python src/single_cycle/tb/rv_test.py check prj/r32d.sim/sim_1/behav/xsim/simulate.log`. Expected summary is `32/32 passed`.
 
@@ -42,14 +44,14 @@ The memory instance is `unified_mem_wrapper_0`. In `tb_top.sv`, the instruction 
 - `alu_logic` uses `funct3` to select the six branch comparisons. Unsigned byte and halfword loads zero-extend their data.
 - ADDI immediates 1024–1055 share the same upper bit pattern as SUB. `alu_control` now checks the R-type flag before interpreting that pattern as SUB.
 
-## Next task: verify the C memory layout
+## Compiled C test and expected result
 
-The old stack-array C test returned 56 on the Harvard design. After the switch, `sw/start.S` was updated to use stack top `0x10000` and write the return value to `0x404`. The updated build linked successfully and these addresses were checked in disassembly. It has yet to run in unified-memory simulation.
+The old stack-array C test returned 56 on the Harvard design. The current test uses unified memory to read a constant, update an initialized global, and check a zero-initialized global. The linker lays out these sections, and startup clears `.bss` before calling `main`. Both the ELF section addresses and the installed image were checked.
 
-1. Update `sw/linker.ld` to explicitly lay out `.text`, `.rodata`, `.data`, and `.bss`. Keep code and data clear of the fixed result slot at `0x404`, or move that slot in both startup and the testbench. Reserve stack space and give startup a defined way to clear `.bss`.
-2. Update `sw/bin2mem.py` for the unified image. It currently enforces the old 256-word limit. Keep the linker-assigned offsets and initialized section contents when converting the ELF through `objcopy` to the little-endian word image. Check the ELF section addresses and disassembly.
-3. Build a small C test that loads a character from a constant string, reads and updates an initialized writable global, and reads a zero-initialized global. Make sure the compiled code actually performs those accesses. One possible expected return is 72 from adding ASCII `A` (65) to a global initialized to 7.
-4. Build with `bash sw/build.sh [file.c]` using `riscv64-unknown-elf-gcc` (`rv32i`, `ilp32`). Install with `bash sw/build.sh install`, which replaces the active image. Run a fresh Vivado simulation to `$finish` and inspect the result slot. Restore the RV32I regression image with `rv_test.py gen` when done.
+- `sw/linker.ld` puts `.text` at `0x000`, `.rodata` at `0x094`, `.data` at `0x098`, and `.bss` at `0x09C` in the checked build. These section addresses can change on rebuild. The linker checks that the program stays clear of the fixed result slot at `0x404`. Stack top is `0x10000`.
+- `sw/start.S` clears `.bss` word by word, calls `main`, stores its return value at `0x404`, and parks in a loop. `sw/bin2mem.py` emits little-endian words from the flat binary and enforces the 64 KiB memory limit.
+- `sw/test.c` reads ASCII `A` (65) from `message`, adds it to `total` (initially 7), writes 72 back, and returns the value read from `total`. The disassembly shows the expected `lbu`, `lw`, `add`, and `sw`. Return code 1 means the `.bss` check failed, 2 means the character was wrong, and 3 means the initial total was wrong.
+- To rebuild, run `bash sw/build.sh` with `riscv64-unknown-elf-gcc` (`rv32i`, `ilp32`), then `bash sw/build.sh install`. If Git Bash has `python` instead of a working `python3`, build with `RV32_IMAGE_PYTHON=python bash sw/build.sh`. The current image has 39 words.
 
 ## Roadmap after the C test
 
